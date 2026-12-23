@@ -19,7 +19,7 @@ const LEVELS: Array[Dictionary] = [
 		"start_with_sword": false,
 	},
 	{
-		"source": "docs/assets/data/room-002.oel",
+		"source": "godot/tools/ogmo/room-002.oel",
 		"scene": "res://levels/dungeon.tscn",
 		"music": &"warped",
 		"start_with_sword": true,

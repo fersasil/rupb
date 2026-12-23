@@ -1,6 +1,6 @@
 # Rupb em Godot
 
-Port para Godot 4 do jogo em HaxeFlixel deste repositório. O original continua na raiz (`source/`, `assets/`, `Project.xml`); tudo do port fica nesta pasta. Medidas, velocidades e regras são as do original: 1 pixel do mundo aqui é 1 pixel lá.
+Port para Godot 4 do jogo em HaxeFlixel deste repositório. O original continua na raiz (`source/`, `assets/`, `Project.xml`); tudo do port fica nesta pasta, menos a versão exportada que roda no site, em `docs/`. Medidas, velocidades e regras são as do original: 1 pixel do mundo aqui é 1 pixel lá.
 
 ## Abrir e rodar
 
@@ -52,12 +52,14 @@ A ordem das fases é a lista `LEVELS` em `autoload/game.gd`. Fase nova só entra
 
 ### Reimportar do Ogmo
 
-As fases vieram dos arquivos do Ogmo do original: `assets/data/ogmo/tutorial.json`, `docs/assets/data/room-002.oel` (`dungeon`) e `assets/data/ogmo/level_1.json` (`cavern`). Para gerar as cenas de novo, na raiz do repositório:
+As fases vieram dos arquivos do Ogmo do original: `assets/data/ogmo/tutorial.json`, `godot/tools/ogmo/room-002.oel` (`dungeon`) e `assets/data/ogmo/level_1.json` (`cavern`). Para gerar as cenas de novo, na raiz do repositório:
 
 ```sh
 godot --headless --path godot --import
 godot --headless --path godot -s res://tools/import_ogmo.gd
 ```
+
+A pasta `tools/ogmo/` guarda também os outros mapas e o projeto antigo do Ogmo 2, que só existiam dentro do site em Haxe.
 
 Isso sobrescreve essas três cenas e o `levels/tileset.tres`. O que tiver sido editado neles pelo Godot se perde.
 
@@ -90,6 +92,17 @@ O resultado sai em `godot/build/`, que o git ignora. O `.gdignore` impede o edit
 - **Web**: envie a pasta `build/web` inteira. A versão não usa threads, então funciona no GitHub Pages sem cabeçalhos especiais. Abrir o `index.html` direto do disco não funciona; para testar, `python3 -m http.server -d godot/build/web` e acesse `http://localhost:8000`.
 - **Windows e Linux**: um executável só, com tudo dentro.
 - **macOS**: um `.zip` para Intel e Apple Silicon, sem certificado da Apple. Na primeira vez o sistema bloqueia; libere em **Ajustes do Sistema > Privacidade e Segurança** ou com `xattr -dr com.apple.quarantine Rupb.app`.
+
+### Atualizar o site
+
+O site, https://fersasil.github.io/rupb/, é a pasta `docs/` da branch `master`, com a exportação Web dentro. Para atualizar, na raiz do repositório:
+
+```sh
+godot --headless --path godot --import
+godot --headless --path godot --export-release "Web" ../docs/index.html
+```
+
+Depois faça o commit de `docs/`. O GitHub Pages publica quando ele chega na `master`.
 
 ## Créditos
 
