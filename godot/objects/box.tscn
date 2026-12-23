@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://objects/box.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/box.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(12, 12)
+
+[sub_resource type="Gradient" id="debris_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.34, 0.67)
+colors = PackedColorArray(0.7647, 0.3137, 0.2353, 1, 0.5255, 0.1725, 0.2275, 1, 0.2157, 0.1725, 0.3255, 1)
+
+[node name="Box" type="StaticBody2D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+centered = false
+
+[node name="CollisionShape" type="CollisionShape2D" parent="."]
+position = Vector2(6, 6)
+shape = SubResource("shape")
+
+[node name="Debris" type="CPUParticles2D" parent="."]
+position = Vector2(6, 6)
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+emission_shape = 3
+emission_rect_extents = Vector2(4, 4)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, 400)
+initial_velocity_min = 30.0
+initial_velocity_max = 80.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color_initial_ramp = SubResource("debris_colors")

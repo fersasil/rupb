@@ -9,6 +9,8 @@ Durante a disciplina foram apresentados conceitos de jogos digitais e conceitos 
 
 Foi utilizado HaxeFlixel como engine para o desenvolvimento.
 
+Também há um port do jogo para Godot 4.7 na pasta [`godot/`](godot/README.md). É essa versão que roda no site.
+
 ### Créditos
 
 Jogo desenvolvido por Guilherme Sabino, [Fersasil](https://github.com/Fersasil)

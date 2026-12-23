@@ -1,0 +1,60 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://objects/coin.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/coin.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 6, 7)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("2")
+region = Rect2(6, 0, 6, 7)
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("2")
+region = Rect2(12, 0, 6, 7)
+
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("2")
+region = Rect2(18, 0, 6, 7)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(5.8, 6.8)
+
+[node name="Coin" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("frames")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+
+[node name="CollisionShape" type="CollisionShape2D" parent="."]
+position = Vector2(3, 3.5)
+shape = SubResource("shape")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
