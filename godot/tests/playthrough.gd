@@ -1,16 +1,26 @@
 extends Node
 ## Robô que joga o jogo do início ao fim usando só as ações de input, como um jogador.
-## Uso: godot --headless --path godot res://tests/playthrough.tscn [-- <fase> [pasta de screenshots]]
+## Uso: godot --headless --fixed-fps 60 --path godot res://tests/playthrough.tscn [-- opções]
+##   --level=tutorial|dungeon  joga só uma fase    --seed=N  muda a direção inicial dos inimigos
+##   --shots=pasta             salva prints (sem --headless)
 ## Sai com código 0 se chegar na placa de saída, 1 se morrer ou travar.
 
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"attack"]
 const STEP_TIMEOUT := 25.0
+## Ticks de luta seguidos antes de desistir do cuidado e seguir em frente por um tempo.
+const PATIENCE := 480
+const RUSH := 60
 
 var _player: Player
 var _level: Level
 var _won := false
 var _shots_dir := ""
 var _failed := false
+var _fight_ticks := 0
+var _stuck_ticks := 0
+var _last_x := 0.0
+var _jump_ticks := 0
+var _attack_cooldown := 0
 
 
 func _ready() -> void:
@@ -18,10 +28,14 @@ func _ready() -> void:
 	reparent.call_deferred(get_tree().root)
 	await get_tree().process_frame
 	get_tree().current_scene = null
-	var args := OS.get_cmdline_user_args()
-	var only := args[0] if args.size() > 0 else "all"
-	_shots_dir = args[1] if args.size() > 1 else ""
-	seed(7)
+	var options := {"level": "", "seed": "7", "shots": ""}
+	for argument in OS.get_cmdline_user_args():
+		var parts := argument.trim_prefix("--").split("=")
+		if parts.size() == 2 and options.has(parts[0]):
+			options[parts[0]] = parts[1]
+	var only: String = options["level"]
+	_shots_dir = options["shots"]
+	seed(int(options["seed"]))
 	Game.start_new_game()
 	if only != "dungeon":
 		await _enter("tutorial")
@@ -83,9 +97,9 @@ func _play_dungeon() -> void:
 	await _walk_to(300.0)
 	# Nos dois poços altos há caixas rentes à cabeça: é preciso subir na fileira de baixo,
 	# quebrar a de cima e pular dali.
-	await _walk_to(324.0, {}, false)
+	await _walk_to(312.0, {}, false)
 	await _walk_to(390.0)
-	await _walk_to(420.0 - 16.0, {}, false)
+	await _walk_to(408.0, {}, false)
 	await _walk_to(650.0)
 	await _climb_to(656.5, 350.0)
 	await _shot("d2_floor2")
@@ -130,17 +144,14 @@ func _walk_until_won(direction: float) -> void:
 	await _wait(0.5)
 
 
-var _stuck_ticks := 0
-var _last_x := 0.0
-var _jump_ticks := 0
-var _attack_cooldown := 0
-
 ## Um tick andando na direção dada: ataca o que quebra, pula o resto, pula água e buracos.
 func _drive(direction: float, jumps := {}, attack := true) -> void:
-	var enemy_gap := _enemy_gap(direction)
-	if attack and Game.has_sword and enemy_gap < 14.0:
-		await _fight(direction, enemy_gap)
+	var enemy := _find_enemy(direction) if attack and Game.has_sword else null
+	if enemy != null and _fight_ticks < PATIENCE:
+		_fight_ticks += 1
+		await _fight(direction, enemy)
 		return
+	_fight_ticks = 0 if enemy == null or _fight_ticks > PATIENCE + RUSH else _fight_ticks + 1
 	_press(&"move_right", direction > 0.0)
 	_press(&"move_left", direction < 0.0)
 	var ahead := _look_ahead(direction)
@@ -164,33 +175,53 @@ func _drive(direction: float, jumps := {}, attack := true) -> void:
 
 
 ## Espera o inimigo chegar ao alcance da espada em vez de correr para cima dele.
-func _fight(direction: float, gap: float) -> void:
+func _fight(direction: float, enemy: Node2D) -> void:
+	var gap := _gap_to(enemy, direction)
 	var reach := 8.0 if direction > 0.0 else 4.0
 	var facing := (direction > 0.0) == _player.facing_right
-	# Fora do alcance, avança de toquinho em toquinho.
-	var step := not facing or (gap > reach and Engine.get_physics_frames() % 6 == 0)
-	_press(&"move_right", direction > 0.0 and step)
-	_press(&"move_left", direction < 0.0 and step)
+	# O orc pulando passa por cima da espada: guarda distância enquanto ele está no alto e avança
+	# quando ele desce. A caveira vem sozinha: basta avançar de toquinho em toquinho.
+	var is_jumper := enemy.scene_file_path.contains("orc")
+	var is_above := enemy.position.y + 18.0 < _player.position.y + 11.0
+	var walk := 0.0
+	if is_jumper and is_above and gap < 11.0:
+		walk = -direction
+	elif not facing or (gap > reach and (is_jumper and not is_above or Engine.get_physics_frames() % 6 == 0)):
+		walk = direction
+	_press(&"move_right", walk > 0.0)
+	_press(&"move_left", walk < 0.0)
 	_press(&"move_up", false)
 	_attack_cooldown -= 1
 	_press(&"attack", false)
 	if facing and gap <= reach and _attack_cooldown <= 0:
 		_press(&"attack", true)
-		_attack_cooldown = 4
+		_attack_cooldown = 2
 	await get_tree().physics_frame
 
 
-## Distância até o inimigo mais próximo à frente, na mesma altura. INF se não houver.
-func _enemy_gap(direction: float) -> float:
+## Inimigo mais próximo à frente (ou pulando logo acima). null se não houver.
+func _find_enemy(direction: float) -> Node2D:
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(40.0, 17.0)
-	var center := _player.position + Vector2(7.5, 9.0)
-	var nearest := INF
-	for hit in _query(_player.get_world_2d().direct_space_state, shape, center + Vector2(direction * 20.0, 0.0), 4):
-		var offset: float = (hit.collider.position.x + 6.0 - center.x) * direction
-		if offset > 0.0:
-			nearest = minf(nearest, offset - 13.5)
+	shape.size = Vector2(52.0, 47.0)
+	var center := _player.position + Vector2(7.5 + direction * 18.0, -6.0)
+	var nearest: Node2D = null
+	for hit in _query(_player.get_world_2d().direct_space_state, shape, center, 4):
+		var enemy := hit.collider as Node2D
+		var gap := _gap_to(enemy, direction)
+		if gap > -8.0 and gap < _fight_range(enemy) and (nearest == null or gap < _gap_to(nearest, direction)):
+			nearest = enemy
 	return nearest
+
+
+## A que distância começar a lutar em vez de andar.
+func _fight_range(enemy: Node2D) -> float:
+	return 20.0 if enemy.scene_file_path.contains("orc") else 14.0
+
+
+## Espaço entre a borda do jogador e a do inimigo; negativo se estão sobrepostos na horizontal.
+func _gap_to(enemy: Node2D, direction: float) -> float:
+	var distance := (enemy.position.x + 6.0 - (_player.position.x + 7.5)) * direction
+	return distance - 13.5
 
 
 func _look_ahead(direction: float) -> Dictionary:

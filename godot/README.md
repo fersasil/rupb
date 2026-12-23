@@ -60,6 +60,16 @@ godot --headless --path godot -s res://tools/import_ogmo.gd
 
 Isso sobrescreve essas três cenas e o `levels/tileset.tres`. O que tiver sido editado neles pelo Godot se perde.
 
+## Testar
+
+Um robô joga as duas fases do início ao fim, só com as ações de input, e sai com erro se morrer ou travar. Na raiz do repositório:
+
+```sh
+godot --headless --fixed-fps 60 --path godot res://tests/playthrough.tscn
+```
+
+`-- --seed=3` no fim muda a direção inicial das caveiras, e `-- --level=dungeon` joga só uma fase.
+
 ## Exportar
 
 Instale os modelos em **Editor > Gerenciar Modelos de Exportação** (uma vez por versão do Godot) e use **Projeto > Exportar**. Os quatro alvos já estão configurados. Pela linha de comando, na raiz do repositório:

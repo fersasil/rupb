@@ -1,5 +1,7 @@
 extends Enemy
 ## Caveira: anda em linha reta, sem gravidade, e vira ao esbarrar em qualquer coisa.
+## A forma de colisão termina 0,5 px acima dos pés: rente ao chão, a margem de segurança da física
+## às vezes tomava a emenda entre dois tiles por uma parede.
 
 const FLICKER_INTERVAL := 0.04
 const FLICKER_TOGGLES := 10

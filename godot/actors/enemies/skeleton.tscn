@@ -33,7 +33,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="shape"]
-size = Vector2(12, 14)
+size = Vector2(12, 13.5)
 
 [node name="Skeleton" type="CharacterBody2D" groups=["enemies"]]
 collision_layer = 4
@@ -49,5 +49,5 @@ autoplay = "walk"
 centered = false
 
 [node name="CollisionShape" type="CollisionShape2D" parent="."]
-position = Vector2(6, 7)
+position = Vector2(6, 6.75)
 shape = SubResource("shape")

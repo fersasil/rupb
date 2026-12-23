@@ -4,6 +4,9 @@ extends CharacterBody2D
 
 ## Espaço livre (px) exigido do outro lado para virar; com menos que isso ele só tremeria no lugar.
 const MIN_TURN_ROOM := 1.0
+## Margem no movimento horizontal, menor que a padrão (0,08) com que o corpo pousa: assim as emendas
+## do chão não contam como parede.
+const WALL_MARGIN := 0.01
 
 @export var health := 1
 @export var speed := 20.0
@@ -53,7 +56,7 @@ func _move(delta: float) -> void:
 	velocity.y = Flx.compute_velocity(velocity.y, gravity, 0.0, 0.0, delta)
 	var motion := Vector2(velocity.x, (old_velocity_y + velocity.y) * 0.5) * delta
 
-	_hit_wall = move_and_collide(Vector2(motion.x, 0.0)) != null
+	_hit_wall = move_and_collide(Vector2(motion.x, 0.0), false, WALL_MARGIN) != null
 	if _hit_wall:
 		velocity.x = 0.0
 
