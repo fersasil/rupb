@@ -1,6 +1,8 @@
 extends Node
 ## Toca efeitos e música. Autoload "Audio".
 
+const MASTER_BUS := 0
+const VOLUME_STEP := 0.1
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"Sfx"
 const MUSIC_VOLUME := 0.1
@@ -37,8 +39,6 @@ var _warned: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
-	# O som continua mesmo com a árvore pausada.
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	_create_buses()
 	_music_player = _create_player(MUSIC_BUS, MUSIC_VOLUME)
 	for sfx: StringName in SFX:
@@ -50,6 +50,21 @@ func _ready() -> void:
 	# a da campanha já fica pronta durante o carregamento.
 	if OS.has_feature("web"):
 		AudioServer.register_stream_as_sample(MUSIC[&"flags"])
+
+
+# As teclas de volume que o Flixel já traz prontas.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not key.pressed:
+		return
+	match key.keycode:
+		KEY_0, KEY_KP_0:
+			if not key.echo:
+				AudioServer.set_bus_mute(MASTER_BUS, not AudioServer.is_bus_mute(MASTER_BUS))
+		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD:
+			_change_volume(VOLUME_STEP)
+		KEY_MINUS, KEY_KP_SUBTRACT:
+			_change_volume(-VOLUME_STEP)
 
 
 func play_sfx(sfx: StringName) -> void:
@@ -72,6 +87,12 @@ func play_music(music: StringName) -> void:
 
 func stop_music() -> void:
 	_music_player.stop()
+
+
+func _change_volume(step: float) -> void:
+	var volume := AudioServer.get_bus_volume_linear(MASTER_BUS) + step
+	AudioServer.set_bus_volume_linear(MASTER_BUS, clampf(volume, 0.0, 1.0))
+	AudioServer.set_bus_mute(MASTER_BUS, false)
 
 
 func _create_buses() -> void:

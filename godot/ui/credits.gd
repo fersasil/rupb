@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"ui_up"):
 		get_viewport().set_input_as_handled()
 		Game.go_to_menu()
 

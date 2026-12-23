@@ -18,6 +18,7 @@ Port para Godot 4 do jogo em HaxeFlixel deste repositório. O original continua 
 | Atacar (depois de pegar a espada) | P, Espaço ou clique esquerdo | X (Xbox) / Quadrado (PlayStation) | Toque rápido |
 | Zoom | 1 afasta, 2 aproxima, ou roda do mouse | | |
 | Voltar ao menu | Esc | Start | |
+| Volume | 0 silencia, + e - ajustam | | |
 | Tela cheia | F11 | | |
 
 Zoom e Esc valem durante a fase. As teclas ficam em **Projeto > Configurações do Projeto > Mapa de Entrada**.

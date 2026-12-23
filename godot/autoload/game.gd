@@ -33,6 +33,16 @@ var _coins_at_level_start := 0
 var _sword_at_level_start := false
 
 
+# Como no Flixel, tudo pausa enquanto a janela está sem foco, inclusive o som.
+# No navegador só chega o aviso da janela; no celular, o do aplicativo.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			get_tree().paused = true
+		NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_IN:
+			get_tree().paused = false
+
+
 # F11 alterna a tela cheia em qualquer tela.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
