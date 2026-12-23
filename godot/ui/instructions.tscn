@@ -1,0 +1,88 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/instructions.gd" id="script"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
+
+[node name="Instructions" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.125
+anchor_right = 1.0
+anchor_bottom = 0.125
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 32
+text = "INSTRUCTIONS"
+horizontal_alignment = 1
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.125
+anchor_right = 1.0
+anchor_bottom = 0.125
+offset_left = 50.0
+offset_top = 56.0
+offset_right = -50.0
+offset_bottom = 310.0
+theme_override_constants/separation = 10
+
+[node name="Left" type="Label" parent="Lines"]
+layout_mode = 2
+text = "LEFT -> A OR ARROW LEFT"
+
+[node name="Right" type="Label" parent="Lines"]
+layout_mode = 2
+text = "RIGHT -> D OR ARROW RIGHT"
+
+[node name="Jump" type="Label" parent="Lines"]
+layout_mode = 2
+text = "JUMP -> W OR ARROW UP"
+
+[node name="Attack" type="Label" parent="Lines"]
+layout_mode = 2
+text = "ATTACK -> P, SPACE OR LEFT MOUSE CLICK"
+
+[node name="Climb" type="Label" parent="Lines"]
+layout_mode = 2
+text = "CLIMB -> HOLD W OR ARROW UP ON A LADDER"
+
+[node name="Zoom" type="Label" parent="Lines"]
+layout_mode = 2
+text = "ZOOM -> 1 / 2 OR MOUSE WHEEL"
+
+[node name="Touch" type="Label" parent="Lines"]
+layout_mode = 2
+text = "TOUCH SCREEN -> DRAG TO MOVE, TAP TO ATTACK"
+
+[node name="Spacer" type="Control" parent="Lines"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Back" type="Button" parent="Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 36)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Go back"

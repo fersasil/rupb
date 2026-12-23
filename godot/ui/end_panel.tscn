@@ -1,0 +1,94 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/end_panel.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="background"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.32, 0.45, 1)
+
+[node name="EndPanel" type="CanvasLayer"]
+layer = 20
+visible = false
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -140.0
+offset_right = 210.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+theme_override_styles/panel = SubResource("background")
+
+[node name="Title" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 40
+text = "YOU'RE DEAD"
+horizontal_alignment = 1
+
+[node name="Coins" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 110.0
+offset_bottom = 160.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 40
+text = "COINS: 0"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -176.0
+offset_top = -80.0
+offset_right = -16.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+focus_neighbor_left = NodePath("../MenuButton")
+focus_neighbor_right = NodePath("../MenuButton")
+text = "PLAY AGAIN"
+
+[node name="MenuButton" type="Button" parent="Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -80.0
+offset_right = 176.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+focus_neighbor_left = NodePath("../PlayButton")
+focus_neighbor_right = NodePath("../PlayButton")
+text = "I GIVE UP!"
+
+[node name="InputDelay" type="Timer" parent="."]
+wait_time = 0.4
+one_shot = true
